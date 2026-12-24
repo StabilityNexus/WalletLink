@@ -35,7 +35,7 @@ export type CreateWalletLinkConfigParameters<
   /**
    * Storage used to persist the last connection. Passed through to wagmi. When
    * omitted, defaults to cookie storage under SSR and wagmi's default
-   * (localStorage) otherwise.
+   * (localStorage) otherwise. Pass `null` to disable persistence.
    */
   storage?: CreateConfigParameters['storage']
   /**
@@ -94,7 +94,7 @@ export function createWalletLinkConfig<const chains extends readonly [Chain, ...
     ssr,
     // Under SSR, fall back to cookie storage so server-rendered and client
     // markup agree on connection state (prevents React hydration mismatch).
-    // A caller-supplied `storage` always wins.
-    storage: storage ?? (ssr ? createStorage({ storage: cookieStorage }) : undefined),
+    // A caller-supplied `storage` always wins, including `null`.
+    storage: storage === undefined && ssr ? createStorage({ storage: cookieStorage }) : storage,
   })
 }
