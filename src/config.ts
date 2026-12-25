@@ -1,6 +1,6 @@
 import type { Chain, Transport } from 'viem'
 import type { CreateConfigParameters } from 'wagmi'
-import { cookieStorage, createConfig, createStorage, http } from 'wagmi'
+import { cookieStorage, createConfig, createStorage, http, noopStorage } from 'wagmi'
 
 /**
  * Options for {@link createWalletLinkConfig}.
@@ -94,7 +94,11 @@ export function createWalletLinkConfig<const chains extends readonly [Chain, ...
     ssr,
     // Under SSR, fall back to cookie storage so server-rendered and client
     // markup agree on connection state (prevents React hydration mismatch).
-    // A caller-supplied `storage` always wins, including `null`.
-    storage: storage === undefined && ssr ? createStorage({ storage: cookieStorage }) : storage,
+    // A caller-supplied `storage` always wins. `null` becomes a no-op storage
+    // because wagmi's hydration can fail when there is none.
+    storage:
+      storage === null
+        ? createStorage({ storage: noopStorage })
+        : (storage ?? (ssr ? createStorage({ storage: cookieStorage }) : undefined)),
   })
 }
