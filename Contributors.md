@@ -13,3 +13,4 @@ are made under the terms of the [Developer Certificate of Origin](DCO.md).
 | -------------------------------- | ------------------ | ------------------ | ---------------------------- |
 | Bruno Woltzenlogel Paleo         | @Zahnentferner     | @b.wp              | zahnentferner@gmail.com      |
 | Vishwajeet Sunil Tulse           | @VishwajeetTulse   | @vishwajeet_2684   | vishwajeettulse@gmail.com    |
+| Neel Pote | @neelpote | | |

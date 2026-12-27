@@ -1,11 +1,14 @@
 // No 'use client' here on purpose — see the note in useWalletLink.ts.
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { useEffect, useState } from 'react'
+import type { WalletLinkMessages } from './internal'
 import { useWalletLink } from '../useWalletLink'
 import { AccountAvatar, useWalletLinkStyles } from './internal'
 import { WalletLinkModal } from './WalletLinkModal'
 
 export type WalletLinkButtonProps = {
+  /** Override individual English strings in the connect UI. */
+  messages?: WalletLinkMessages
   /** Text on the connect button while disconnected. Defaults to `Connect Wallet`. */
   label?: string
 }
@@ -26,7 +29,7 @@ export type WalletLinkButtonProps = {
  * }
  * ```
  */
-export function WalletLinkButton({ label = 'Connect Wallet' }: WalletLinkButtonProps) {
+export function WalletLinkButton({ label, messages = {} }: WalletLinkButtonProps) {
   useWalletLinkStyles()
   const { address, isConnected, disconnect } = useWalletLink()
   const [modalOpen, setModalOpen] = useState(false)
@@ -43,9 +46,9 @@ export function WalletLinkButton({ label = 'Connect Wallet' }: WalletLinkButtonP
     return (
       <>
         <button type="button" className="wl-connect-btn" onClick={() => setModalOpen(true)}>
-          {label}
+          {label ?? messages.connect ?? 'Connect Wallet'}
         </button>
-        <WalletLinkModal open={modalOpen} onOpenChange={setModalOpen} />
+        <WalletLinkModal messages={messages} open={modalOpen} onOpenChange={setModalOpen} />
       </>
     )
   }
@@ -65,7 +68,10 @@ export function WalletLinkButton({ label = 'Connect Wallet' }: WalletLinkButtonP
 
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger className="wl-avatar-btn" aria-label="Account menu">
+      <DropdownMenu.Trigger
+        className="wl-avatar-btn"
+        aria-label={messages.accountMenu ?? 'Account menu'}
+      >
         <AccountAvatar />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
@@ -85,7 +91,7 @@ export function WalletLinkButton({ label = 'Connect Wallet' }: WalletLinkButtonP
                 stroke="currentColor"
               />
             </svg>
-            {copied ? 'Copied!' : 'Copy address'}
+            {copied ? (messages.copied ?? 'Copied!') : (messages.copyAddress ?? 'Copy address')}
           </DropdownMenu.Item>
 
           <DropdownMenu.Item
@@ -100,7 +106,7 @@ export function WalletLinkButton({ label = 'Connect Wallet' }: WalletLinkButtonP
                 strokeLinejoin="round"
               />
             </svg>
-            Disconnect
+            {messages.disconnect ?? 'Disconnect'}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
