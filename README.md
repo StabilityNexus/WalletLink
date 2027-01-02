@@ -237,6 +237,11 @@ installed it shows an install link instead (WalletLink has no relay, so an absen
 wallet can be installed but not connected). It needs no CSS import: the components
 inject their own stylesheet on first mount.
 
+Both components accept a partial `WalletLinkMessages` object. For example,
+`<WalletLinkButton messages={{ connect: 'Conectar', title: 'Elige una cartera' }} />`
+also passes the messages to its modal. Omitted keys keep the default text.
+An explicit `label` takes precedence over `messages.connect`.
+
 For a custom trigger, drive `WalletLinkModal` yourself with your own `open` state:
 
 ```tsx

@@ -3,6 +3,24 @@ import { useInsertionEffect } from 'react'
 import type { Address } from 'viem'
 import { injectWalletLinkStyles } from './styles'
 
+export type WalletLinkMessages = {
+  connect?: string
+  accountMenu?: string
+  copyAddress?: string
+  copied?: string
+  disconnect?: string
+  title?: string
+  close?: string
+  pending?: string
+  popularWallets?: string
+  noWalletDetected?: string
+  install?: string
+  noWalletsFound?: string
+  rejected?: string
+  unavailable?: string
+  connectionFailed?: string
+}
+
 /** Inject the connect-UI stylesheet on mount (client only, once per page). */
 export function useWalletLinkStyles(): void {
   // useInsertionEffect runs before layout is read, so styles are present before
@@ -67,13 +85,20 @@ function causeChain(error: unknown): ErrorLike[] {
  * (`-32002`) get purpose-written copy; anything else falls back to viem's
  * concise `shortMessage` rather than its full multi-line error dump.
  */
-export function describeConnectError(error: Error): string {
+export function describeConnectError(error: Error, messages: WalletLinkMessages): string {
   const chain = causeChain(error)
   if (chain.some((e) => e.name === 'UserRejectedRequestError' || e.code === 4001)) {
-    return 'Connection request cancelled. Approve it in your wallet to continue.'
+    return (
+      messages.rejected ?? 'Connection request cancelled. Approve it in your wallet to continue.'
+    )
   }
   if (chain.some((e) => e.name === 'ResourceUnavailableRpcError' || e.code === -32002)) {
-    return 'This wallet is not responding. Make sure it is installed and unlocked, then try again.'
+    return (
+      messages.unavailable ??
+      'This wallet is not responding. Make sure it is installed and unlocked, then try again.'
+    )
   }
-  return chain.find((e) => e.shortMessage)?.shortMessage ?? error.message
+  return (
+    messages.connectionFailed ?? chain.find((e) => e.shortMessage)?.shortMessage ?? error.message
+  )
 }

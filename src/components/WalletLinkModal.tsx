@@ -4,11 +4,14 @@
 // client boundary (the same one that mounts WagmiProvider).
 import * as Dialog from '@radix-ui/react-dialog'
 import { useEffect } from 'react'
+import type { WalletLinkMessages } from './internal'
 import { useWalletLink } from '../useWalletLink'
 import { describeConnectError, isRenderableIcon, useWalletLinkStyles } from './internal'
 import { installableWallets } from './wallets'
 
 export type WalletLinkModalProps = {
+  /** Override individual English strings in the connect UI. */
+  messages?: WalletLinkMessages
   /** Whether the modal is open. */
   open: boolean
   /** Called when the modal requests to open or close (backdrop, Esc, close button). */
@@ -25,7 +28,7 @@ export type WalletLinkModalProps = {
  * Usually rendered for you by {@link WalletLinkButton}; use it directly only to
  * drive the picker from your own trigger.
  */
-export function WalletLinkModal({ open, onOpenChange }: WalletLinkModalProps) {
+export function WalletLinkModal({ open, onOpenChange, messages = {} }: WalletLinkModalProps) {
   useWalletLinkStyles()
   const { wallets, connect, pendingWallet, error, isConnected, reset } = useWalletLink()
 
@@ -49,8 +52,10 @@ export function WalletLinkModal({ open, onOpenChange }: WalletLinkModalProps) {
         <Dialog.Overlay className="wl-overlay" />
         <Dialog.Content className="wl-modal" aria-describedby={undefined}>
           <div className="wl-modal-header">
-            <Dialog.Title className="wl-modal-title">Connect a wallet</Dialog.Title>
-            <Dialog.Close className="wl-modal-close" aria-label="Close">
+            <Dialog.Title className="wl-modal-title">
+              {messages.title ?? 'Connect a wallet'}
+            </Dialog.Title>
+            <Dialog.Close className="wl-modal-close" aria-label={messages.close ?? 'Close'}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path
                   d="M4 4l8 8M12 4l-8 8"
@@ -64,7 +69,7 @@ export function WalletLinkModal({ open, onOpenChange }: WalletLinkModalProps) {
 
           {error && (
             <p className="wl-error" role="alert">
-              {describeConnectError(error)}
+              {describeConnectError(error, messages)}
             </p>
           )}
 
@@ -91,7 +96,9 @@ export function WalletLinkModal({ open, onOpenChange }: WalletLinkModalProps) {
                       <span className="wl-wallet-name">{wallet.name}</span>
                       {isPending && (
                         <>
-                          <span className="wl-wallet-pending">Check your wallet</span>
+                          <span className="wl-wallet-pending">
+                            {messages.pending ?? 'Check your wallet'}
+                          </span>
                           <span className="wl-spinner" aria-hidden />
                         </>
                       )}
@@ -104,10 +111,11 @@ export function WalletLinkModal({ open, onOpenChange }: WalletLinkModalProps) {
 
           {installable.length > 0 &&
             (hasDiscovered ? (
-              <div className="wl-section-label">Popular wallets</div>
+              <div className="wl-section-label">{messages.popularWallets ?? 'Popular wallets'}</div>
             ) : (
               <p className="wl-empty">
-                No wallet detected in your browser. Install one to get started:
+                {messages.noWalletDetected ??
+                  'No wallet detected in your browser. Install one to get started:'}
               </p>
             ))}
 
@@ -130,7 +138,7 @@ export function WalletLinkModal({ open, onOpenChange }: WalletLinkModalProps) {
                     )}
                     <span className="wl-wallet-name">{wallet.name}</span>
                     <span className="wl-wallet-install">
-                      Install
+                      {messages.install ?? 'Install'}
                       <svg
                         width="13"
                         height="13"
@@ -155,8 +163,8 @@ export function WalletLinkModal({ open, onOpenChange }: WalletLinkModalProps) {
 
           {!hasDiscovered && installable.length === 0 && (
             <p className="wl-empty">
-              No wallets found. Install a browser wallet such as MetaMask or Rabby, then reload the
-              page.
+              {messages.noWalletsFound ??
+                'No wallets found. Install a browser wallet such as MetaMask or Rabby, then reload the page.'}
             </p>
           )}
         </Dialog.Content>
