@@ -1,6 +1,6 @@
 import type { Chain, Transport } from 'viem'
 import type { CreateConfigParameters } from 'wagmi'
-import { cookieStorage, createConfig, createStorage, http } from 'wagmi'
+import { cookieStorage, createConfig, createStorage, http, noopStorage } from 'wagmi'
 
 /**
  * Options for {@link createWalletLinkConfig}.
@@ -36,6 +36,12 @@ export type CreateWalletLinkConfigParameters<
    * Storage used to persist the last connection. Passed through to wagmi. When
    * omitted, defaults to cookie storage under SSR and wagmi's default
    * (localStorage) otherwise.
+   *
+   * Pass `null` to stop WalletLink saving the connection. This does not turn off
+   * automatic reconnect: a wallet that still authorises the site can reconnect
+   * on page load. Disconnecting may not survive a reload either, because that is
+   * also remembered in storage. To prevent both, also set
+   * `reconnectOnMount={false}` on `WagmiProvider`.
    */
   storage?: CreateConfigParameters['storage']
   /**
@@ -94,7 +100,11 @@ export function createWalletLinkConfig<const chains extends readonly [Chain, ...
     ssr,
     // Under SSR, fall back to cookie storage so server-rendered and client
     // markup agree on connection state (prevents React hydration mismatch).
-    // A caller-supplied `storage` always wins.
-    storage: storage ?? (ssr ? createStorage({ storage: cookieStorage }) : undefined),
+    // A caller-supplied `storage` always wins. `null` becomes a no-op storage
+    // because wagmi's hydration can fail when there is none.
+    storage:
+      storage === null
+        ? createStorage({ storage: noopStorage })
+        : (storage ?? (ssr ? createStorage({ storage: cookieStorage }) : undefined)),
   })
 }
